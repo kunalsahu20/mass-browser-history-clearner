@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none';
+             script-src 'self';
+             style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src https://fonts.gstatic.com;
+             img-src 'self' data:;
+             connect-src 'none';
+             object-src 'none';
+             base-uri 'none';
+             form-action 'none';" />
+  <title>Browser Cleaner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <!-- ── Custom Titlebar ── -->
+  <header id="titlebar">
+    <div class="titlebar-drag">
+      <span class="titlebar-icon">◆</span>
+      <span class="titlebar-title">Browser Cleaner</span>
+    </div>
+    <div class="titlebar-controls">
+      <button id="btn-minimize" class="tb-btn" aria-label="Minimize">─</button>
+      <button id="btn-maximize" class="tb-btn" aria-label="Maximize">□</button>
+      <button id="btn-close" class="tb-btn tb-close" aria-label="Close">✕</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ── View: Scanning ── -->
+    <section id="view-scanning" class="view active">
+      <div class="scan-container">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring delay-1"></div>
+        <div class="pulse-ring delay-2"></div>
+        <div class="scan-icon">🔍</div>
+      </div>
+      <h1 class="scan-title">Scanning your system…</h1>
+      <p class="scan-sub">Detecting installed browsers</p>
+    </section>
+
+    <!-- ── View: Browser Selection ── -->
+    <section id="view-browsers" class="view">
+      <h2 class="section-title">Select a Browser</h2>
+      <p class="section-sub">We found these browsers on your system</p>
+      <div id="browser-grid" class="browser-grid"></div>
+
+      <div class="batch-divider">
+        <span class="batch-divider-line"></span>
+        <span class="batch-divider-text">or</span>
+        <span class="batch-divider-line"></span>
+      </div>
+
+      <button id="btn-batch-clean" class="btn-batch">
+        <span class="btn-batch-icon">⚡</span>
+        <span class="btn-batch-content">
+          <span class="btn-batch-title">Clean All Browsers</span>
+          <span class="btn-batch-sub">One keyword, all browsers wiped at once</span>
+        </span>
+      </button>
+
+      <button id="btn-rescan" class="btn-ghost">↻ Rescan</button>
+    </section>
+
+    <!-- ── View: Profile Selection ── -->
+    <section id="view-profiles" class="view">
+      <button id="btn-back-browsers" class="btn-back">← Back</button>
+      <h2 class="section-title">Select a Profile</h2>
+      <p class="section-sub" id="profile-browser-name"></p>
+      <div id="profile-list" class="profile-list"></div>
+    </section>
+
+    <!-- ── View: Filter ── -->
+    <section id="view-filter" class="view">
+      <button id="btn-back-profiles" class="btn-back">← Back</button>
+      <h2 class="section-title">What to clean?</h2>
+      <p class="section-sub" id="filter-context"></p>
+
+      <div class="filter-panel">
+        <div class="filter-group">
+          <label class="filter-label">Filter by</label>
+          <div class="filter-type-pills">
+            <button class="pill active" data-type="keyword">Keyword</button>
+            <button class="pill" data-type="url">URL</button>
+            <button class="pill" data-type="both">Both</button>
+          </div>
+        </div>
+
+        <div id="keyword-group" class="filter-group">
+          <label class="filter-label" for="input-keyword">Keyword</label>
+          <input type="text" id="input-keyword" class="filter-input" placeholder="e.g. shopping, reddit, news…" />
+        </div>
+
+        <div id="url-group" class="filter-group hidden">
+          <label class="filter-label" for="input-url">URL Pattern</label>
+          <input type="text" id="input-url" class="filter-input" placeholder="e.g. facebook.com, amazon.in…" />
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Time Range</label>
+          <div class="range-pills">
+            <button class="pill" data-range="1h">1 Hour</button>
+            <button class="pill" data-range="24h">24 Hours</button>
+            <button class="pill" data-range="7d">7 Days</button>
+            <button class="pill" data-range="30d">30 Days</button>
+            <button class="pill" data-range="90d">90 Days</button>
+            <button class="pill active" data-range="lifetime">Lifetime</button>
+            <button class="pill" data-range="custom">Custom</button>
+          </div>
+        </div>
+
+        <div id="custom-range" class="filter-group hidden">
+          <label class="filter-label" for="input-date-from">From Date</label>
+          <input type="date" id="input-date-from" class="filter-input" />
+        </div>
+
+        <button id="btn-search" class="btn-primary">
+          <span class="btn-icon">🔎</span> Search History
+        </button>
+      </div>
+    </section>
+
+    <!-- ── View: Preview ── -->
+    <section id="view-preview" class="view">
+      <button id="btn-back-filter" class="btn-back">← Back</button>
+      <div class="preview-header">
+        <h2 class="section-title">Preview Results</h2>
+        <span id="match-count" class="badge">0 matches</span>
+      </div>
+      <div id="preview-table-wrap" class="table-wrap">
+        <table id="preview-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>URL</th>
+              <th>Last Visit</th>
+              <th>Visits</th>
+            </tr>
+          </thead>
+          <tbody id="preview-body"></tbody>
+        </table>
+      </div>
+      <div id="no-results" class="no-results hidden">
+        <span class="no-results-icon">📭</span>
+        <p>No matching history entries found.</p>
+      </div>
+      <button id="btn-delete" class="btn-danger">
+        <span class="btn-icon">🗑️</span> Delete All Matches
+      </button>
+    </section>
+
+    <!-- ── Modal: Confirm Deletion ── -->
+    <div id="modal-confirm" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-icon">⚠️</div>
+        <h3 class="modal-title">Confirm Deletion</h3>
+        <p class="modal-text">This will permanently delete <strong id="modal-count">0</strong> history entries<span id="modal-batch-info"></span>.</p>
+        <p class="modal-warning" id="modal-browser-warning"></p>
+        <div class="modal-actions">
+          <button id="btn-cancel-delete" class="btn-ghost">Cancel</button>
+          <button id="btn-confirm-delete" class="btn-danger">Delete Forever</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── View: Deleting (progress) ── -->
+    <section id="view-deleting" class="view">
+      <div class="deleting-container">
+        <div class="spinner"></div>
+        <h2 class="section-title">Cleaning history…</h2>
+        <p class="section-sub">Please wait, do not close the app</p>
+      </div>
+    </section>
+
+    <!-- ── View: Result ── -->
+    <section id="view-result" class="view">
+      <div class="result-container">
+        <div class="result-check">✓</div>
+        <h2 class="section-title" id="result-title">Done!</h2>
+        <p class="section-sub" id="result-message"></p>
+        <div class="result-stats">
+          <div class="stat">
+            <span class="stat-value" id="stat-deleted">0</span>
+            <span class="stat-label">Entries Deleted</span>
+          </div>
+        </div>
+
+        <!-- Batch mode: per-browser breakdown -->
+        <div id="batch-breakdown" class="batch-breakdown hidden"></div>
+
+        <button id="btn-start-over" class="btn-primary">Start Over</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/renderer.js"></script>
+</body>
+</html>
