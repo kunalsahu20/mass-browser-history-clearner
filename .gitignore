@@ -1,15 +1,19 @@
 # Dependencies
 node_modules/
+package-lock.json
 
 # Build output
 dist/
 out/
 build/
+release/
 
 # Native module compilation artifacts
 *.node
 *.obj
 *.pdb
+*.exp
+*.lib
 
 # SQLite journal files (from local testing)
 *-wal
@@ -20,18 +24,28 @@ build/
 Thumbs.db
 Desktop.ini
 .DS_Store
+ehthumbs.db
 
 # IDE / Editor
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
 # Environment
 .env
 .env.local
+.env.*.local
 
 # Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+lerna-debug.log*
+
+# Temporary files
+*.tmp
+*.bak
+*.orig

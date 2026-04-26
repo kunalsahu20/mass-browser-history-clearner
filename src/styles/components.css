@@ -8,11 +8,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-lg) var(--space-md);
+  gap: 6px;
+  padding: var(--space-md) var(--space-sm);
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition:
     background var(--duration-normal) var(--ease-out),
@@ -53,13 +53,13 @@
 }
 
 .browser-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-md);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: #fff;
   position: relative;
@@ -76,7 +76,7 @@
 
 .browser-name {
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.82rem;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -129,7 +129,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
+  padding: 12px var(--space-xl);
   background: var(--accent-gradient);
   color: #fff;
   border: none;
@@ -156,7 +156,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
+  padding: 12px var(--space-xl);
   background: var(--danger);
   color: #fff;
   border: none;
@@ -507,7 +507,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  margin: var(--space-lg) 0;
+  margin: var(--space-md) 0;
   width: 100%;
   max-width: 480px;
 }
@@ -686,4 +686,17 @@ button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CUSTOM DATE RANGE ROW
+   ═══════════════════════════════════════════════════════ */
+.date-range-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+.date-range-row .filter-input {
+  width: 100%;
 }

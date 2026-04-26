@@ -81,7 +81,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-2xl) var(--space-xl);
+  padding: var(--space-xl) var(--space-xl);
   opacity: 0;
   transform: translateY(20px);
   pointer-events: none;
@@ -114,18 +114,18 @@
 
 .section-sub {
   color: var(--text-secondary);
-  margin-bottom: var(--space-xl);
-  font-size: 0.95rem;
+  margin-bottom: var(--space-lg);
+  font-size: 0.9rem;
 }
 
 /* ── Browser Grid ── */
 .browser-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-sm);
   width: 100%;
-  max-width: 720px;
-  margin-bottom: var(--space-xl);
+  max-width: 660px;
+  margin-bottom: var(--space-md);
 }
 
 /* ── Profile List ── */

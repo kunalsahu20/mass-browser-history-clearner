@@ -1,6 +1,8 @@
-# 🧹 Browser History Cleaner
+# Mass Browser History Cleaner
 
-A premium desktop utility for **surgical, forensic-grade browser history deletion**. Search by keyword, URL, or time range — then permanently wipe matching entries across all Chromium and Firefox browsers with a single click.
+A desktop utility for targeted browser history deletion on Windows. Search by keyword, URL pattern, or time range, preview matching entries, then permanently wipe them across Chromium and Firefox-based browsers.
+
+Built with Electron and better-sqlite3.
 
 ![Electron](https://img.shields.io/badge/Electron-41.x-47848F?logo=electron&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D4?logo=windows&logoColor=white)
@@ -8,54 +10,45 @@ A premium desktop utility for **surgical, forensic-grade browser history deletio
 
 ---
 
-## ✨ Features
+## Features
 
-- **🔍 Multi-Browser Detection** — Automatically scans your system for Chrome, Edge, Brave, Opera, Vivaldi, and Firefox
-- **👤 Multi-Profile Support** — Enumerates all user profiles per browser (Default, Profile 1, etc.)
-- **🎯 Surgical Deletion** — Filter by keyword, URL pattern, or both with configurable time ranges
-- **⚡ Batch Clean All** — One keyword, all browsers wiped at once
-- **🛡️ Forensic-Grade** — Cleans all related tables (visits, segments, keyword searches, visit sources) and nukes WAL/SHM journal files to prevent history resurrection
-- **🎨 Modern UI** — Dark glassmorphism theme with smooth animations and real-time feedback
+- **Multi-browser detection** -- automatically scans for Chrome, Edge, Brave, Opera, Vivaldi, and Firefox
+- **Multi-profile support** -- enumerates all user profiles per browser (Default, Profile 1, etc.)
+- **Keyword and URL filtering** -- search by keyword, URL pattern, or both simultaneously
+- **Flexible time ranges** -- filter by 1 hour, 24 hours, 7/30/90 days, lifetime, or a custom date range (from/to)
+- **Batch clean** -- one keyword, all installed browsers wiped at once
+- **Forensic-grade deletion** -- cleans all related tables (visits, segments, keyword searches, visit sources) and removes WAL/SHM journal files to prevent history resurrection
+- **Preview before delete** -- see exactly what will be removed before committing
 
-## 🔒 Security Architecture
+## Supported Browsers
 
-| Layer | Implementation |
-|---|---|
-| Process Isolation | `contextIsolation: true`, `nodeIntegration: false` |
-| IPC Hardening | Strict channel whitelist via `contextBridge` — no wildcard IPC |
-| Path Validation | All file paths validated against known `AppData` directories before access |
-| Content Security Policy | Restrictive CSP blocks all external scripts, connections, and objects |
-| SQL Safety | Parameterized queries only — zero string concatenation in SQL |
-| Data Integrity | Transactional deletes with WAL checkpoint + journal file removal |
+| Browser | Engine | Multi-Profile |
+|---|---|---|
+| Google Chrome | Chromium | Yes |
+| Microsoft Edge | Chromium | Yes |
+| Brave | Chromium | Yes |
+| Opera | Chromium | No (single profile) |
+| Vivaldi | Chromium | Yes |
+| Mozilla Firefox | Gecko | Yes |
 
-> **Note:** `sandbox: false` is required in the BrowserWindow config because `better-sqlite3` is a native C++ addon that cannot run in a sandboxed renderer. This is a known Electron limitation for apps using native modules.
-
-## ⚠️ Important: Browser Sync
-
-If you have **browser sync enabled** (Chrome Sync, Edge Sync, etc.), deleted history may **reappear** after the browser syncs with Google/Microsoft servers on next launch.
-
-**To prevent this:**
-1. Disable sync for "History" in your browser's sync settings, OR
-2. Use the browser's built-in "Clear browsing data from your Google Account" option after using this tool
-
-## 📦 Installation
+## Installation
 
 ### Prerequisites
+
 - [Node.js](https://nodejs.org/) v20 or later
-- Windows 10/11
+- Windows 10 or 11
 
 ### Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/browser-history-cleaner.git
-cd browser-history-cleaner
+git clone https://github.com/kunalsahu20/mass-browser-history-clearner.git
+cd mass-browser-history-clearner
 
-# Install dependencies (automatically rebuilds native modules for Electron)
 npm install
 ```
 
 If the native module rebuild fails during install, run manually:
+
 ```bash
 npx @electron/rebuild -f -w better-sqlite3
 ```
@@ -66,54 +59,57 @@ npx @electron/rebuild -f -w better-sqlite3
 npm start
 ```
 
-## 🛠️ How It Works
+## How It Works
+
+1. **Scan** -- checks known paths in `%LOCALAPPDATA%` and `%APPDATA%` for installed browsers
+2. **Profile enumeration** -- discovers profile directories (Default, Profile 1, etc.) per browser
+3. **Search** -- copies the History SQLite DB to a temp file and queries it safely (read-only)
+4. **Delete** -- opens the original DB and runs a transactional multi-table delete across visits, keyword_search_terms, segment_usage, segments, visit_source, and urls
+5. **Harden** -- forces WAL checkpoint, switches to DELETE journal mode, VACUUMs the database, then physically removes leftover journal files
+
+## Project Structure
 
 ```
-1. SCAN     →  Checks known paths in %LOCALAPPDATA% and %APPDATA% for installed browsers
-2. PROFILE  →  Enumerates profile directories (Default, Profile 1, etc.) per browser
-3. SEARCH   →  Copies the History SQLite DB to a temp file, queries it safely (read-only)
-4. DELETE   →  Opens the ORIGINAL DB, runs a transactional multi-table delete:
-               visits → keyword_search_terms → segment_usage → segments → visit_source → urls
-5. HARDEN   →  Forces WAL checkpoint, switches to DELETE journal mode, VACUUMs,
-               then physically removes -wal, -shm, and -journal files
+mass-browser-history-clearner/
+  main.js                  -- Electron main process and IPC handlers
+  preload.js               -- secure context bridge (IPC whitelist)
+  package.json
+  lib/
+    browser-scanner.js     -- browser detection and profile enumeration
+    history-reader.js      -- safe read-only history search (temp copy)
+    history-cleaner.js     -- forensic deletion and journal cleanup
+  src/
+    index.html             -- app shell with CSP
+    js/
+      renderer.js          -- UI state machine and event wiring
+    styles/
+      base.css             -- design tokens, reset, typography
+      layout.css           -- grid, view transitions, titlebar
+      components.css       -- cards, pills, modals, animations
 ```
 
-## 📁 Project Structure
+## Security
 
-```
-browser-history-cleaner/
-├── main.js                  # Electron main process + IPC handlers
-├── preload.js               # Secure context bridge (IPC whitelist)
-├── package.json
-├── lib/
-│   ├── browser-scanner.js   # Browser detection + profile enumeration
-│   ├── history-reader.js    # Safe read-only history search (temp copy)
-│   └── history-cleaner.js   # Forensic deletion + journal nuking
-└── src/
-    ├── index.html           # App shell with CSP
-    ├── js/
-    │   └── renderer.js      # UI state machine + event wiring
-    └── styles/
-        ├── base.css          # Design tokens, reset, typography
-        ├── layout.css        # Grid, view transitions, titlebar
-        └── components.css    # Cards, pills, modals, animations
-```
+| Layer | Implementation |
+|---|---|
+| Process Isolation | `contextIsolation: true`, `nodeIntegration: false` |
+| IPC Hardening | Strict channel whitelist via `contextBridge` |
+| Path Validation | All file paths validated against known AppData directories |
+| Content Security Policy | Restrictive CSP blocks external scripts, connections, and objects |
+| SQL Safety | Parameterized queries only, no string concatenation |
+| Data Integrity | Transactional deletes with WAL checkpoint and journal file removal |
 
-## 🧪 Supported Browsers
+> `sandbox: false` is required because `better-sqlite3` is a native C++ addon that cannot run in a sandboxed renderer. This is a known Electron limitation for native modules.
 
-| Browser | Engine | Multi-Profile |
-|---|---|---|
-| Google Chrome | Chromium | ✅ |
-| Microsoft Edge | Chromium | ✅ |
-| Brave | Chromium | ✅ |
-| Opera | Chromium | ❌ (single profile) |
-| Vivaldi | Chromium | ✅ |
-| Mozilla Firefox | Gecko | ✅ |
+## Known Limitations
 
-## 📝 License
+- **Browser sync**: if you have Chrome Sync, Edge Sync, or similar enabled, deleted history may reappear after the browser syncs on next launch. Disable history sync or clear server-side data separately.
+- **Windows only**: the scanner uses Windows-specific paths and `tasklist` for process detection.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## License
 
 [MIT](LICENSE)
-
----
-
-**Built with ❤️ using Electron + better-sqlite3**

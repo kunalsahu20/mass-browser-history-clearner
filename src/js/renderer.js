@@ -188,23 +188,32 @@ $('#btn-search').addEventListener('click', async () => {
   }
 
   let range = state.range;
+  let rangeTo = null;
+
   if (range === 'custom') {
     const from = $('#input-date-from').value;
-    if (!from) { alert('Please select a date.'); return; }
+    const to = $('#input-date-to').value;
+    if (!from) { alert('Please select a start date.'); return; }
     range = new Date(from).toISOString();
+    if (to) {
+      /* Set to end-of-day so the To date is inclusive */
+      const toDate = new Date(to);
+      toDate.setHours(23, 59, 59, 999);
+      rangeTo = toDate.toISOString();
+    }
   }
 
   showView('scanning');
 
   if (state.batchMode) {
-    await doBatchSearch(keyword, url, range);
+    await doBatchSearch(keyword, url, range, rangeTo);
   } else {
-    await doSingleSearch(keyword, url, range);
+    await doSingleSearch(keyword, url, range, rangeTo);
   }
 });
 
 /** Single browser search */
-async function doSingleSearch(keyword, url, range) {
+async function doSingleSearch(keyword, url, range, rangeTo) {
   try {
     state.results = await window.api.searchHistory({
       browserId: state.selectedBrowser.id,
@@ -212,6 +221,7 @@ async function doSingleSearch(keyword, url, range) {
       keyword,
       url,
       range,
+      rangeTo,
     });
 
     renderPreview();
@@ -224,9 +234,9 @@ async function doSingleSearch(keyword, url, range) {
 }
 
 /** Batch search: one keyword → ALL browsers, ALL profiles */
-async function doBatchSearch(keyword, url, range) {
+async function doBatchSearch(keyword, url, range, rangeTo) {
   try {
-    state.batchGroups = await window.api.batchSearchHistory({ keyword, url, range });
+    state.batchGroups = await window.api.batchSearchHistory({ keyword, url, range, rangeTo });
 
     /* Flatten all entries for preview table display */
     state.results = [];
@@ -395,19 +405,27 @@ $('#btn-confirm-delete').addEventListener('click', async () => {
   const keyword = state.filterType !== 'url' ? $('#input-keyword').value.trim() : '';
   const url = state.filterType !== 'keyword' ? $('#input-url').value.trim() : '';
   let range = state.range;
+  let rangeTo = null;
+
   if (range === 'custom') {
     range = new Date($('#input-date-from').value).toISOString();
+    const toVal = $('#input-date-to').value;
+    if (toVal) {
+      const toDate = new Date(toVal);
+      toDate.setHours(23, 59, 59, 999);
+      rangeTo = toDate.toISOString();
+    }
   }
 
   if (state.batchMode) {
-    await doBatchDelete(keyword, url, range);
+    await doBatchDelete(keyword, url, range, rangeTo);
   } else {
-    await doSingleDelete(keyword, url, range);
+    await doSingleDelete(keyword, url, range, rangeTo);
   }
 });
 
 /** Single browser delete */
-async function doSingleDelete(keyword, url, range) {
+async function doSingleDelete(keyword, url, range, rangeTo) {
   try {
     const result = await window.api.deleteHistory({
       browserId: state.selectedBrowser.id,
@@ -415,6 +433,7 @@ async function doSingleDelete(keyword, url, range) {
       keyword,
       url,
       range,
+      rangeTo,
     });
 
     $('#stat-deleted').textContent = result.deleted;
@@ -429,12 +448,13 @@ async function doSingleDelete(keyword, url, range) {
 }
 
 /** Batch delete: wipe from all browsers at once */
-async function doBatchDelete(keyword, url, range) {
+async function doBatchDelete(keyword, url, range, rangeTo) {
   try {
     const batchResults = await window.api.batchDeleteHistory({
       keyword,
       url,
       range,
+      rangeTo,
       groups: state.batchGroups.map((g) => ({
         browserId: g.browserId,
         browserName: g.browserName,

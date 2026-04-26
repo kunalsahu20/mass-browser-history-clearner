@@ -119,8 +119,17 @@
         </div>
 
         <div id="custom-range" class="filter-group hidden">
-          <label class="filter-label" for="input-date-from">From Date</label>
-          <input type="date" id="input-date-from" class="filter-input" />
+          <label class="filter-label">Custom Date Range</label>
+          <div class="date-range-row">
+            <div>
+              <label class="filter-label" for="input-date-from" style="font-size:0.75rem;opacity:0.7;margin-bottom:4px">From</label>
+              <input type="date" id="input-date-from" class="filter-input" />
+            </div>
+            <div>
+              <label class="filter-label" for="input-date-to" style="font-size:0.75rem;opacity:0.7;margin-bottom:4px">To</label>
+              <input type="date" id="input-date-to" class="filter-input" />
+            </div>
+          </div>
         </div>
 
         <button id="btn-search" class="btn-primary">

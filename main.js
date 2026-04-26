@@ -77,6 +77,7 @@ ipcMain.handle('search-history', async (_event, opts) => {
     keyword: opts.keyword || '',
     url: opts.url || '',
     range: opts.range || 'lifetime',
+    rangeTo: opts.rangeTo || null,
   });
 });
 
@@ -88,6 +89,7 @@ ipcMain.handle('delete-history', async (_event, opts) => {
     keyword: opts.keyword || '',
     url: opts.url || '',
     range: opts.range || 'lifetime',
+    rangeTo: opts.rangeTo || null,
   });
 });
 
@@ -114,6 +116,7 @@ ipcMain.handle('batch-search-history', async (_event, opts) => {
           keyword: opts.keyword || '',
           url: opts.url || '',
           range: opts.range || 'lifetime',
+          rangeTo: opts.rangeTo || null,
         });
 
         if (entries.length > 0) {
@@ -167,6 +170,7 @@ ipcMain.handle('batch-delete-history', async (_event, opts) => {
         keyword: opts.keyword || '',
         url: opts.url || '',
         range: opts.range || 'lifetime',
+        rangeTo: opts.rangeTo || null,
       });
 
       results.push({
